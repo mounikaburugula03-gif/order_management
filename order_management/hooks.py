@@ -61,7 +61,7 @@ app_license = "MIT"
 # Installation
 # ------------
 
-# before_install = "order_management.install.before_install"
+after_migrate = "order_management.order_management.doctype.sales_order.sales_order.add_email_templates"
 # after_install = "order_management.install.after_install"
 
 # Uninstallation
@@ -116,13 +116,12 @@ app_license = "MIT"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Sales Order": {
+		"on_update": "order_management.order_management.doctype.sales_order.sales_order.send_automatic_email",
+
+	}
+}
 
 # Scheduled Tasks
 # ---------------
