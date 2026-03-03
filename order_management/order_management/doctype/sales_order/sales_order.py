@@ -8,12 +8,12 @@ class SalesOrder(Document):
     pass
 
     def validate(self):
-        self.check_items()
+        self.atleat_one_item_in_orders()
         self.calculate_total_amount()
-        self.check_quantity()
+        self.quantity_exceed_stocks()
         
         
-    def check_items(self):
+    def atleat_one_item_in_orders(self):
         if not self.items:
             frappe.throw("Order must have at least 1 item.")
 
@@ -26,48 +26,26 @@ class SalesOrder(Document):
             total += item.amount
         self.amount = total
         
-    def check_quantity(self):
+    def quantity_exceed_stocks(self):
         for item in self.items:
-            print(item.item)
-            actual_qty = frappe.db.get_value("Sales Order Item",{"item":item.item},["*"])
-            print(actual_qty,"222222222")
+            actual_qty = frappe.db.get_value("Item",item.item,"stock_quantity")
+            if item.quantity > actual_qty:
+                frappe.throw("Quantity must not exceed available stock.")
 
-            
-        # total = 0
-        # for item in self.items:
-        #     quantity = item.quantity or 0
-        #     rate = item.rate or 0
-        #     item.amount = quantity * rate
-        #     total += item.amount
-        # self.amount = total
-                
-                # frappe.db.set_value("Advance Received", doc.name, {"cgst_amount": calculate_vale/2, "sgst_amount": calculate_vale/2})
-    #             frappe.db.commit()
-                # doc.cgst_amount = calculate_vale/2
-                # doc.sgst_amount = calculate_vale/2
-                # if method == "on_update":
-                #     frappe.db.set_value("Advance Received", doc.name, {"cgst_amount": calculate_vale/2, "sgst_amount": calculate_vale/2})
-                #     frappe.db.commit()
-                
-                # item.amount = item.quantity * item.rate
-                # total += item.amount
-                # self.total_amount = total
-            
-    # rate = int(doc.rate)
-    #     if rate != 0:
-    #         calculate_vale = (doc.taxable_amount*rate)/100
-    #         doc.cgst_amount = calculate_vale/2
-    #         doc.sgst_amount = calculate_vale/2
-    #         if method == "on_update":
-    #             frappe.db.set_value("Advance Received", doc.name, {"cgst_amount": calculate_vale/2, "sgst_amount": calculate_vale/2})
-    #             frappe.db.commit()
-    # def calculate_total(self):
-    #     total = 0
-    #     for item in self.items:
-    #         item.amount = item.quantity * item.rate
-    #         total += item.amount
-    #     self.total_amount = total
-    #     print(self.total_amount,"===================")
+
+@frappe.whitelist()
+def get_all_confirm_oders(filters=None):
+    confirmed_orders = frappe.get_all("Sales Order",filters={"status": "Confirmed"},pluck="name")
+    result = []
+    for order_name in confirmed_orders:
+        doc = frappe.get_doc("Sales Order", order_name)
+        result.append({
+            "order": doc.name,
+            "customer": doc.customer,
+            "status":doc.status,
+            "items": doc.items
+        })
+    return {"message":True,"data":result}
 
 
    
