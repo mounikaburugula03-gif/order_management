@@ -38,9 +38,9 @@ class SalesOrder(Document):
 
 
 @frappe.whitelist()
-def get_all_confirm_oders(filters=None):
+def get_all_confirm_orders(filters=None):
     try:
-        confirmed_orders = frappe.get_all("Sales Order",filters={"status": "Confirmed"},pluck="name")
+        confirmed_orders = frappe.get_all("Sales Order",filters=filters,pluck="name")
         result = []
         for order_name in confirmed_orders:
             doc = frappe.get_doc("Sales Order", order_name)
